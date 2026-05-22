@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Star Wars Kinolar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000008;
+    --card: #0a0a18;
+    --card2: #0f0f22;
+    --gold: #FFE81F;
+    --gold2: #c9a800;
+    --goldglow: rgba(255,232,31,0.12);
+    --text: #e8e8f0;
+    --muted: #555570;
+    --border: rgba(255,232,31,0.1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  /* STARS */
+  .stars-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 22% 38%, rgba(255,232,31,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 8%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 22%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 65%, rgba(255,232,31,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 72%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 88%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 78%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 88%, rgba(255,232,31,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 3% 45%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 95%, white 0%, transparent 100%),
+      radial-gradient(2px 2px at 50% 30%, rgba(255,232,31,0.2) 0%, transparent 100%);
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle { 0%{opacity:.6} 100%{opacity:1} }
+
+  /* HEADER */
+  .header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(0,0,8,0.96);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap:10px;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight:900;
+    letter-spacing: 3px; color: var(--gold);
+    text-shadow: 0 0 15px rgba(255,232,31,0.5);
+  }
+  .logo-sub { font-size:10px; color:var(--muted); letter-spacing:2px; flex:1; }
+  .force-tag {
+    font-family:'Orbitron',monospace; font-size:8px;
+    color:var(--gold); border:1px solid rgba(255,232,31,0.3);
+    padding:3px 8px; border-radius:3px; letter-spacing:1px;
+  }
+
+  /* SEARCH */
+  .search-wrap { padding:12px 16px 0; position:relative; }
+  .search-icon { position:absolute; left:28px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:15px; pointer-events:none; }
+  .search-input {
+    width:100%; background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:11px 14px 11px 40px;
+    color:var(--text); font-family:'Rajdhani',sans-serif;
+    font-size:15px; outline:none; letter-spacing:.5px;
+    transition: border-color .2s;
+  }
+  .search-input:focus { border-color:rgba(255,232,31,0.4); }
+  .search-input::placeholder { color:var(--muted); }
+
+  /* CATS */
+  .cats {
+    display:flex; gap:8px; padding:12px 16px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .cats::-webkit-scrollbar { display:none; }
+  .cat {
+    background:transparent; border:1px solid var(--border);
+    border-radius:4px; padding:6px 12px; color:var(--muted);
+    font-family:'Orbitron',monospace; font-size:8px;
+    font-weight:700; letter-spacing:2px; cursor:pointer;
+    white-space:nowrap; flex-shrink:0; text-transform:uppercase;
+    transition:all .2s;
+  }
+  .cat.active, .cat:hover {
+    background:var(--goldglow); border-color:rgba(255,232,31,0.4);
+    color:var(--gold);
+  }
+
+  /* FEATURED */
+  .featured {
+    margin:0 16px 20px; border-radius:12px; overflow:hidden;
+    border:1px solid var(--border); cursor:pointer; position:relative;
+  }
+  .featured-visual {
+    height:200px;
+    background:linear-gradient(135deg,#000008,#0d0d1f,#150800);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .featured-visual::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(ellipse at 50% 40%, rgba(255,232,31,0.06) 0%, transparent 70%);
+  }
+  .f-planet {
+    width:100px; height:100px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #1a0800, #000);
+    box-shadow: inset -15px -10px 30px rgba(0,0,0,0.9),
+                inset 8px 8px 20px rgba(255,100,0,0.1),
+                0 0 50px rgba(255,130,0,0.15);
+    position:relative; z-index:1;
+  }
+  .f-planet::after {
+    content:''; position:absolute;
+    width:140px; height:24px; border-radius:50%;
+    border:1px solid rgba(255,232,31,0.15);
+    top:50%; left:50%; transform:translate(-50%,-50%) rotateX(70deg);
+  }
+  .f-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,8,.97) 0%, rgba(0,0,8,.3) 55%, transparent 100%);
+  }
+  .f-badge {
+    position:absolute; top:12px; left:12px;
+    font-family:'Orbitron',monospace; font-size:8px;
+    letter-spacing:2px; color:var(--gold);
+    border:1px solid rgba(255,232,31,0.35); padding:4px 8px;
+    border-radius:3px; background:rgba(0,0,8,.7);
+  }
+  .f-info { position:absolute; bottom:14px; left:14px; right:14px; }
+  .f-title {
+    font-family:'Orbitron',monospace; font-size:18px; font-weight:900;
+    color:var(--gold); letter-spacing:2px; line-height:1.1;
+    text-shadow:0 0 15px rgba(255,232,31,0.4); margin-bottom:6px;
+  }
+  .f-meta { display:flex; gap:8px; font-size:12px; color:rgba(255,255,255,.55); margin-bottom:10px; }
+  .watch-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--gold); color:#000; border:none;
+    border-radius:5px; padding:8px 18px;
+    font-family:'Orbitron',monospace; font-size:9px; font-weight:700;
+    letter-spacing:2px; cursor:pointer; text-transform:uppercase;
+  }
+
+  /* SECTION */
+  .section { margin-bottom:20px; position:relative; z-index:1; }
+  .sec-header { display:flex; align-items:center; padding:0 16px 12px; gap:10px; }
+  .sec-title {
+    font-family:'Orbitron',monospace; font-size:10px; font-weight:700;
+    letter-spacing:3px; color:var(--gold); text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .sec-line { flex:1; height:1px; background:linear-gradient(to right, rgba(255,232,31,0.25), transparent); }
+
+  /* GRID — 2 COLUMN, NO HORIZONTAL SCROLL */
+  .movies-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    padding:0 16px;
+  }
+
+  .movie-card {
+    cursor:pointer; border-radius:10px; overflow:hidden;
+    background:var(--card); border:1px solid var(--border);
+    transition:all .2s; position:relative;
+  }
+  .movie-card:hover {
+    border-color:rgba(255,232,31,0.3);
+    box-shadow:0 4px 20px rgba(255,232,31,0.07);
+    transform:translateY(-2px);
+  }
+  .movie-poster {
+    width:100%; aspect-ratio:2/3;
+    display:flex; align-items:center; justify-content:center;
+    font-size:48px;
+    background:linear-gradient(150deg, var(--card2), var(--card));
+    position:relative; overflow:hidden;
+  }
+  .movie-poster::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,8,.75) 0%, transparent 50%);
+  }
+  .m-rating {
+    position:absolute; top:7px; right:7px;
+    background:rgba(0,0,0,.85); border:1px solid rgba(255,232,31,.3);
+    border-radius:4px; padding:2px 6px;
+    font-size:10px; font-family:'Orbitron',monospace;
+    color:var(--gold); z-index:2;
+  }
+  .m-glow {
+    position:absolute; bottom:0; left:0; right:0; height:2px;
+    background:linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity:0; transition:opacity .2s;
+  }
+  .movie-card:hover .m-glow { opacity:1; }
+  .m-info { padding:10px; }
+  .m-title {
+    font-size:13px; font-weight:600; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    letter-spacing:.3px;
+  }
+  .m-ep {
+    font-size:9px; color:var(--gold2); margin-top:3px;
+    font-family:'Orbitron',monospace; letter-spacing:1px;
+  }
+
+  /* SEPARATOR */
+  .sep { height:1px; background:linear-gradient(to right,transparent,rgba(255,232,31,0.15),transparent); margin:0 16px 20px; }
+
+  /* PLAYER */
+  .screen { display:none; position:fixed; inset:0; background:var(--bg); z-index:200; flex-direction:column; }
+  .screen.open { display:flex; }
+
+  .screen-nav {
+    display:flex; align-items:center; gap:12px; padding:12px 16px;
+    background:rgba(0,0,8,.95); backdrop-filter:blur(15px);
+    border-bottom:1px solid var(--border); flex-shrink:0;
+  }
+  .back-btn {
+    background:var(--card); border:1px solid var(--border);
+    color:var(--gold); width:36px; height:36px; border-radius:6px;
+    font-size:16px; cursor:pointer; display:flex;
+    align-items:center; justify-content:center; flex-shrink:0;
+    transition:all .2s;
+  }
+  .back-btn:hover { background:var(--goldglow); }
+  .screen-title {
+    font-family:'Orbitron',monospace; font-size:11px; font-weight:700;
+    color:var(--gold); letter-spacing:2px; flex:1;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  .video-wrap { width:100%; background:#000; flex-shrink:0; }
+  .demo-player {
+    width:100%; aspect-ratio:16/9; background:#000;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:12px;
+  }
+  .play-ring {
+    width:64px; height:64px; border-radius:50%;
+    border:2px solid var(--gold); display:flex;
+    align-items:center; justify-content:center; font-size:24px;
+    color:var(--gold); cursor:pointer;
+    animation:glow 2s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100%{box-shadow:0 0 15px rgba(255,232,31,0.2)}
+    50%{box-shadow:0 0 35px rgba(255,232,31,0.4)}
+  }
+  .demo-txt { font-family:'Orbitron',monospace; font-size:9px; color:var(--muted); letter-spacing:2px; }
+  video { width:100%; display:block; }
+
+  .player-body { flex:1; overflow-y:auto; padding:16px; }
+  .p-title {
+    font-family:'Orbitron',monospace; font-size:18px; font-weight:900;
+    color:var(--gold); letter-spacing:2px; margin-bottom:10px;
+    text-shadow:0 0 12px rgba(255,232,31,0.3);
+  }
+  .p-tags { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+  .p-tag {
+    background:var(--card2); border:1px solid var(--border);
+    border-radius:4px; padding:4px 10px; font-size:10px;
+    color:var(--muted); font-family:'Orbitron',monospace; letter-spacing:1px;
+  }
+  .p-tag.gold { background:rgba(255,232,31,.07); border-color:rgba(255,232,31,.3); color:var(--gold); }
+  .p-desc { font-size:14px; line-height:1.8; color:rgba(255,255,255,.6); margin-bottom:16px; }
+
+  .link-box {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:14px;
+  }
+  .link-label { font-family:'Orbitron',monospace; font-size:8px; letter-spacing:2px; color:var(--gold); margin-bottom:10px; }
+  .link-input {
+    width:100%; background:var(--card2); border:1px solid var(--border);
+    border-radius:6px; padding:10px 14px; color:var(--text);
+    font-family:'Rajdhani',sans-serif; font-size:14px; outline:none;
+    margin-bottom:8px; transition:border-color .2s; letter-spacing:.3px;
+  }
+  .link-input:focus { border-color:rgba(255,232,31,.4); }
+  .transmit-btn {
+    width:100%; background:transparent; border:1px solid rgba(255,232,31,.4);
+    color:var(--gold); border-radius:6px; padding:11px;
+    font-family:'Orbitron',monospace; font-size:9px; font-weight:700;
+    letter-spacing:2px; cursor:pointer; text-transform:uppercase; transition:all .2s;
+  }
+  .transmit-btn:hover { background:var(--goldglow); }
+
+  /* ADD SCREEN */
+  .add-content { flex:1; overflow-y:auto; padding:16px; }
+  .upload-zone {
+    border:1px dashed rgba(255,232,31,.25); border-radius:10px;
+    padding:32px 20px; text-align:center; margin-bottom:18px;
+    cursor:pointer; transition:all .2s;
+  }
+  .upload-zone:hover { border-color:rgba(255,232,31,.5); background:rgba(255,232,31,.02); }
+  .uz-icon { font-size:40px; margin-bottom:10px; }
+  .uz-title { font-family:'Orbitron',monospace; font-size:10px; letter-spacing:2px; color:var(--gold); margin-bottom:5px; }
+  .uz-sub { font-size:12px; color:var(--muted); letter-spacing:1px; }
+
+  .f-group { margin-bottom:13px; }
+  .f-label { font-family:'Orbitron',monospace; font-size:8px; letter-spacing:2px; color:var(--gold2); text-transform:uppercase; display:block; margin-bottom:6px; }
+  .f-input {
+    width:100%; background:var(--card); border:1px solid var(--border);
+    border-radius:6px; padding:11px 14px; color:var(--text);
+    font-family:'Rajdhani',sans-serif; font-size:15px; outline:none;
+    letter-spacing:.3px; transition:border-color .2s;
+  }
+  .f-input:focus { border-color:rgba(255,232,31,.4); }
+  textarea.f-input { resize:none; height:75px; }
+  .add-btn {
+    width:100%; background:var(--gold); color:#000; border:none;
+    border-radius:8px; padding:14px; font-family:'Orbitron',monospace;
+    font-size:10px; font-weight:700; letter-spacing:3px; cursor:pointer;
+    text-transform:uppercase; transition:all .2s;
+  }
+  .add-btn:hover { background:#fff; box-shadow:0 0 20px rgba(255,232,31,.3); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position:fixed; bottom:0; left:0; right:0;
+    background:rgba(0,0,8,.97); backdrop-filter:blur(20px);
+    border-top:1px solid var(--border); display:flex;
+    padding:8px 0 18px; z-index:50;
+  }
+  .nav-item {
+    flex:1; display:flex; flex-direction:column; align-items:center;
+    gap:3px; cursor:pointer; padding:5px 0; color:var(--muted);
+    font-family:'Orbitron',monospace; font-size:7px; letter-spacing:1px;
+    text-transform:uppercase; transition:color .2s;
+  }
+  .nav-item.active { color:var(--gold); }
+  .nav-icon { font-size:20px; }
+
+  .main-wrap { padding-bottom:80px; position:relative; z-index:1; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:85px; left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--card2); border:1px solid rgba(255,232,31,.3);
+    border-radius:6px; padding:8px 16px; font-size:11px;
+    font-family:'Orbitron',monospace; color:var(--gold);
+    letter-spacing:1px; opacity:0; transition:all .3s;
+    z-index:300; white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* No results */
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); font-family:'Orbitron',monospace; font-size:11px; letter-spacing:2px; grid-column:1/-1; }
+</style>
+</head>
+<body>
+
+<div class="stars-bg"></div>
+<div class="toast" id="toast"></div>
+
+<!-- MAIN -->
+<div id="mainView">
+  <div class="header">
+    <div class="logo">⭐ STAR WARS</div>
+    <div class="logo-sub">Galaktika Arxivi</div>
+    <div class="force-tag">FORCE</div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="searchInput" placeholder="Kino qidirish..." oninput="applyFilter()">
+    </div>
+
+    <div class="cats">
+      <button class="cat active" onclick="setGenre('all',this)">Barchasi</button>
+      <button class="cat" onclick="setGenre('saga',this)">Saga</button>
+      <button class="cat" onclick="setGenre('spinoff',this)">Spinoff</button>
+      <button class="cat" onclick="setGenre('series',this)">Serial</button>
+      <button class="cat" onclick="setGenre('animated',this)">Animated</button>
+    </div>
+
+    <!-- Featured -->
+    <div class="featured" onclick="openPlayer(1)">
+      <div class="featured-visual">
+        <div class="f-planet"></div>
+        <div class="f-overlay"></div>
+        <div class="f-badge">⭐ TAVSIYA</div>
+        <div class="f-info">
+          <div class="f-title">THE EMPIRE<br>STRIKES BACK</div>
+          <div class="f-meta">
+            <span style="color:var(--gold)">★</span>
+            <span>8.7</span><span>•</span>
+            <span>1980</span><span>•</span>
+            <span>Episode V</span>
+          </div>
+          <button class="watch-btn">▶ KO'RISH</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">🎬 Barcha Kinolar</span>
+        <div class="sec-line"></div>
+      </div>
+      <div class="movies-grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active"><span class="nav-icon">🏠</span>Bosh</div>
+    <div class="nav-item" onclick="toast('❤️ TEZDA')"><span class="nav-icon">❤️</span>Saqlangan</div>
+    <div class="nav-item" onclick="openAdd()"><span class="nav-icon">➕</span>Qo'shish</div>
+    <div class="nav-item" onclick="toast('👤 TEZDA')"><span class="nav-icon">👤</span>Profil</div>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div class="screen" id="playerScreen">
+  <div class="screen-nav">
+    <button class="back-btn" onclick="closePlayer()">←</button>
+    <div class="screen-title" id="pNavTitle"></div>
+  </div>
+  <div class="video-wrap">
+    <div class="demo-player" id="demoPlayer">
+      <div class="play-ring" onclick="toast('🔗 VIDEO LINK QOSHING')">▶</div>
+      <div class="demo-txt">TRANSMISSION REQUIRED</div>
+    </div>
+    <video id="videoEl" controls style="display:none"></video>
+  </div>
+  <div class="player-body">
+    <div class="p-title" id="pTitle"></div>
+    <div class="p-tags" id="pTags"></div>
+    <div class="p-desc" id="pDesc"></div>
+    <div class="link-box">
+      <div class="link-label">⚡ VIDEO LINK</div>
+      <input class="link-input" id="videoLink" placeholder="https://... (mp4 link)">
+      <button class="transmit-btn" onclick="loadLink()">▶ TRANSMIT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD -->
+<div class="screen" id="addScreen">
+  <div class="screen-nav">
+    <button class="back-btn" onclick="closeAdd()">←</button>
+    <div class="screen-title">KINO QO'SHISH</div>
+  </div>
+  <div class="add-content">
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <div class="uz-icon">🎬</div>
+      <div class="uz-title">VIDEO YUKLASH</div>
+      <div class="uz-sub">MP4 · MKV · AVI</div>
+      <input type="file" id="fileInput" accept="video/*" style="display:none" onchange="handleFile(this)">
+    </div>
+    <div class="f-group">
+      <label class="f-label">Kino Nomi</label>
+      <input class="f-input" id="nTitle" placeholder="Star Wars: ...">
+    </div>
+    <div class="f-group">
+      <label class="f-label">Yil</label>
+      <input class="f-input" id="nYear" type="number" placeholder="1977">
+    </div>
+    <div class="f-group">
+      <label class="f-label">Janr</label>
+      <select class="f-input" id="nGenre">
+        <option value="saga">Saga</option>
+        <option value="spinoff">Spinoff</option>
+        <option value="series">Serial</option>
+        <option value="animated">Animated</option>
+      </select>
+    </div>
+    <div class="f-group">
+      <label class="f-label">Tavsif</label>
+      <textarea class="f-input" id="nDesc" placeholder="Kino haqida..."></textarea>
+    </div>
+    <div class="f-group">
+      <label class="f-label">Video Link (MP4)</label>
+      <input class="f-input" id="nLink" placeholder="https://...">
+    </div>
+    <button class="add-btn" onclick="addMovie()">⭐ QO'SHISH</button>
+  </div>
+</div>
+
+<script>
+  if(window.Telegram?.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+
+  const EMOJIS=['🌌','⚔️','🚀','💫','🛸','⭐','🔭','🪐','🌠','⚡'];
+
+  let movies=[
+    {id:0,title:'A New Hope',ep:'Episode IV',year:1977,rating:8.6,genre:'saga',emoji:'⭐',desc:'Yosh Luke Skywalker Imperiyaga qarshi kurashga qo\'shiladi. Olmos Yulduzini yo\'q qilish missiyasi boshlanadi.'},
+    {id:1,title:'The Empire Strikes Back',ep:'Episode V',year:1980,rating:8.7,genre:'saga',emoji:'🌌',desc:'Luke Jedi sifatida rivojlanadi. Darth Vader uning otasi ekanligini oshkor qiladi.'},
+    {id:2,title:'Return of the Jedi',ep:'Episode VI',year:1983,rating:8.3,genre:'saga',emoji:'⚔️',desc:'Yakuniy jang. Luke otasini Qorong\'i tomondan qaytarishga harakat qiladi.'},
+    {id:3,title:'The Phantom Menace',ep:'Episode I',year:1999,rating:6.5,genre:'saga',emoji:'⚡',desc:'Yosh Anakin Skywalker bilan birinchi tanishuv. Sith qaytib kelmoqda.'},
+    {id:4,title:'Attack of the Clones',ep:'Episode II',year:2002,rating:6.5,genre:'saga',emoji:'🔭',desc:'Anakin va Padme\'ning sevgi hikoyasi. Klon Urushlari boshlanadi.'},
+    {id:5,title:'Revenge of the Sith',ep:'Episode III',year:2005,rating:7.5,genre:'saga',emoji:'🔥',desc:'Anakin qorong\'i tomonga o\'tadi. Darth Vader tug\'iladi. Imperiya e\'lon qilinadi.'},
+    {id:6,title:'The Force Awakens',ep:'Episode VII',year:2015,rating:7.8,genre:'saga',emoji:'💫',desc:'Yangi avlod qahramonlar. Rey, Finn va Poe Qorong\'i Kuchga qarshi kurashadi.'},
+    {id:7,title:'The Last Jedi',ep:'Episode VIII',year:2017,rating:6.9,genre:'saga',emoji:'🌠',desc:'Luke Skywalker qayta sahna oladi. Rey Kylo Ren bilan yuzlashadi.'},
+    {id:8,title:'The Rise of Skywalker',ep:'Episode IX',year:2019,rating:6.4,genre:'saga',emoji:'🪐',desc:'Palpatine qaytadi. Skywalker sagasining yakuniy episodi.'},
+    {id:9,title:'Rogue One',ep:'Spinoff',year:2016,rating:7.8,genre:'spinoff',emoji:'🚀',desc:'Isyonchilar Olmos Yulduz sxemalarini o\'g\'irlash uchun xavfli missiyaga chiqadi.'},
+    {id:10,title:'Solo: A Star Wars Story',ep:'Spinoff',year:2018,rating:6.9,genre:'spinoff',emoji:'🎲',desc:'Han Solo\'ning yoshlik sarguzashtlari. Millennium Falcon bilan birinchi uchish.'},
+    {id:11,title:'The Mandalorian',ep:'Serial S1-S3',year:2019,rating:8.7,genre:'series',emoji:'🪖',desc:'Din Djarin — Mandalorian ovchi Grogu\'ni himoya qiladi. Kosmosda ota-o\'g\'illik hikoyasi.'},
+    {id:12,title:'Andor',ep:'Serial',year:2022,rating:8.4,genre:'series',emoji:'🛸',desc:'Cassian Andor Imperiyaga qarshi isyon harakatiga qo\'shilishining hikoyasi.'},
+    {id:13,title:'Ahsoka',ep:'Serial',year:2023,rating:7.4,genre:'series',emoji:'🌌',desc:'Ahsoka Tano qorong\'i kuchlarni galaktikadan haydab chiqarish uchun kurashadi.'},
+    {id:14,title:'Obi-Wan Kenobi',ep:'Serial',year:2022,rating:7.1,genre:'series',emoji:'⚔️',desc:'Imperiya davrida yashirinib yurgan Obi-Wan Kenobi va yosh Leia bilan uchrashadi.'},
+    {id:15,title:'The Clone Wars',ep:'Animated',year:2008,rating:8.4,genre:'animated',emoji:'💫',desc:'Klon Urushlari davrida Anakin, Obi-Wan va Ahsoka\'ning epik sarguzashtlari.'},
+    {id:16,title:'Mandalorian & Grogu',ep:'Film 2026',year:2026,rating:9.0,genre:'series',emoji:'🪐',desc:'Din Djarin va Grogu katta ekranda! Yangi Respublika ulardan yordam so\'raydi.'},
+  ];
+
+  let filtered=[...movies], genre='all', current=null;
+
+  function render(){
+    const g=document.getElementById('grid');
+    if(!filtered.length){g.innerHTML='<div class="empty">NATIJA TOPILMADI</div>';return;}
+    g.innerHTML=filtered.map(m=>`
+      <div class="movie-card" onclick="openPlayer(${m.id})">
+        <div class="movie-poster">
+          ${m.emoji}
+          <div class="m-rating">★ ${m.rating}</div>
+          <div class="m-glow"></div>
+        </div>
+        <div class="m-info">
+          <div class="m-title">${m.title}</div>
+          <div class="m-ep">${m.ep} · ${m.year}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setGenre(g,btn){
+    genre=g;
+    document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter();
+  }
+
+  function applyFilter(){
+    const q=document.getElementById('searchInput').value.toLowerCase();
+    filtered=movies.filter(m=>{
+      const gm=genre==='all'||m.genre===genre;
+      const sm=!q||m.title.toLowerCase().includes(q);
+      return gm&&sm;
+    });
+    render();
+  }
+
+  function openPlayer(id){
+    const m=movies.find(x=>x.id===id); if(!m)return;
+    current=m;
+    document.getElementById('pNavTitle').textContent=m.title;
+    document.getElementById('pTitle').textContent=m.title;
+    document.getElementById('pDesc').textContent=m.desc;
+    document.getElementById('pTags').innerHTML=`
+      <span class="p-tag gold">★ ${m.rating}</span>
+      <span class="p-tag">${m.year}</span>
+      <span class="p-tag">${m.ep}</span>
+    `;
+    document.getElementById('videoLink').value=m.videoLink||'';
+    document.getElementById('videoEl').style.display='none';
+    document.getElementById('demoPlayer').style.display='flex';
+    if(m.videoLink)loadVideo(m.videoLink);
+    document.getElementById('playerScreen').classList.add('open');
+  }
+
+  function closePlayer(){
+    document.getElementById('playerScreen').classList.remove('open');
+    const v=document.getElementById('videoEl'); v.pause(); v.src='';
+  }
+
+  function loadVideo(src){
+    const v=document.getElementById('videoEl');
+    v.src=src; v.style.display='block';
+    document.getElementById('demoPlayer').style.display='none';
+  }
+
+  function loadLink(){
+    const l=document.getElementById('videoLink').value.trim();
+    if(!l){toast('⚡ LINK KIRITING');return;}
+    if(current)current.videoLink=l;
+    loadVideo(l); toast('✅ TRANSMISSION STARTED');
+  }
+
+  function openAdd(){ document.getElementById('addScreen').classList.add('open'); }
+  function closeAdd(){ document.getElementById('addScreen').classList.remove('open'); }
+
+  function handleFile(i){ if(i.files[0])toast('✅ '+i.files[0].name); }
+
+  function addMovie(){
+    const title=document.getElementById('nTitle').value.trim();
+    if(!title){toast('⚡ KINO NOMINI KIRITING');return;}
+    const fi=document.getElementById('fileInput');
+    const id=movies.length;
+    const m={
+      id, title,
+      ep:'Custom',
+      year:parseInt(document.getElementById('nYear').value)||2024,
+      rating:8.0,
+      genre:document.getElementById('nGenre').value,
+      emoji:EMOJIS[id%EMOJIS.length],
+      desc:document.getElementById('nDesc').value||'Tavsif yo\'q.',
+      videoLink:document.getElementById('nLink').value.trim()||null,
+    };
+    if(fi.files[0])m.videoLink=URL.createObjectURL(fi.files[0]);
+    movies.push(m); filtered=[...movies];
+    render(); toast('⭐ '+title+' QO\'SHILDI'); closeAdd();
+    ['nTitle','nYear','nDesc','nLink'].forEach(i=>document.getElementById(i).value='');
+    fi.value='';
+  }
+
+  function toast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2500);
+  }
+
+  render();
+</script>
+</body>
+</html>
